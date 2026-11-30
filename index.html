@@ -4433,18 +4433,26 @@
       // Nunca inclui dados da criança. No máximo uma escrita por dia e por aparelho.
       const registarMetricas = async (user) => {
         try{
+          // "Instalada" é pegajosa: assim que a app for aberta uma vez como app instalada (ecrã inteiro), fica
+          // registada como instalada, mesmo que noutro dia seja aberta no navegador.
+          const emEcraInteiro = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
+          if(emEcraInteiro){ try{ localStorage.setItem('edukids_instalada_v1', '1'); }catch(e){} }
+          const instalada = emEcraInteiro || localStorage.getItem('edukids_instalada_v1') === '1';
           const dia = new Date().toISOString().slice(0, 10);
           const chave = 'edukids_metricas_dia_' + user.uid;
-          if(localStorage.getItem(chave) === dia) return;
+          const marca = dia + '|' + (instalada ? '1' : '0');
+          if(localStorage.getItem(chave) === marca) return;   // no máximo 1 escrita por dia (ou quando "instalada" muda)
           const criado = user.metadata && user.metadata.creationTime ? Date.parse(user.metadata.creationTime) : null;
-          await setDoc(doc(db, "metricas", user.uid), {
+          const dados = {
             email: user.email || '',
             criadoEm: criado || null,
             ultimaAtividade: serverTimestamp(),
             versao: String(window.APP_VERSION || ''),
-            instalada: !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches),
-          }, { merge: true });
-          localStorage.setItem(chave, dia);
+          };
+          if(instalada) dados.instalada = true;              // nunca volta a "não instalada" por abrir no navegador
+          else{ try{ const atual = await getDoc(doc(db, "metricas", user.uid)); dados.instalada = !!(atual.exists() && atual.data().instalada); }catch(e){ dados.instalada = false; } }
+          await setDoc(doc(db, "metricas", user.uid), dados, { merge: true });
+          localStorage.setItem(chave, marca);
         }catch(e){}
       };
 
@@ -4701,7 +4709,7 @@
 </script>
 
 <script>
-window.APP_VERSION = '1.57.61';
+window.APP_VERSION = '1.57.63';
 
 /* ======================= DADOS ======================= */
 
@@ -21948,7 +21956,11 @@ function obRenderEcraCriarConta(){
     </div>
     <label class="ob-checkbox-linha">
       <input type="checkbox" id="ob-aceitar-termos">
-      <span>Li e concordo com os Termos de Serviço e a Política de Privacidade.</span>
+      <span>Li e concordo com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+    </label>
+    <label class="ob-checkbox-linha">
+      <input type="checkbox" id="ob-aceitar-saude">
+      <span>Autorizo o tratamento dos dados da criança que eu indicar, incluindo dados de saúde (como o nível de autismo), para personalizar a app. Posso retirar esta autorização a qualquer momento, apagando a conta.</span>
     </label>
   `;
   document.getElementById('ob-olho-senha').addEventListener('click', ()=>{
@@ -21968,10 +21980,12 @@ async function obSubmeterCriarConta(){
   const email = document.getElementById('ob-email-conta').value.trim();
   const senha = document.getElementById('ob-senha-conta').value;
   const aceitou = document.getElementById('ob-aceitar-termos').checked;
+  const aceitouSaude = document.getElementById('ob-aceitar-saude').checked;
 
   if(!nome || !email || !senha){ erro.textContent = 'Preenche o nome, email e palavra-passe.'; return; }
   if(senha.length < 6){ erro.textContent = 'A palavra-passe precisa de pelo menos 6 caracteres.'; return; }
   if(!aceitou){ erro.textContent = 'Precisas de aceitar os Termos e a Política de Privacidade.'; return; }
+  if(!aceitouSaude){ erro.textContent = 'Precisamos da tua autorização para tratar os dados da criança.'; return; }
   if(!window.firebaseAuthApi){ erro.textContent = 'Ainda a carregar a ligação segura — tenta de novo em instantes.'; return; }
 
   const btn = document.getElementById('ob-btn-principal');
@@ -21992,6 +22006,8 @@ async function obSubmeterCriarConta(){
       nivelAutismo: obRespostas.nivelAutismo,
       objetivos: obRespostas.objetivos,
       criadoEm: new Date().toISOString(),
+      aceitouTermos: { versao: VERSAO_TERMOS, em: new Date().toISOString() },
+      consentimentoSaude: { versao: VERSAO_TERMOS, em: new Date().toISOString() },
     });
     // Só nome e idade vão para o documento que os colaboradores podem ler.
     await window.firebaseAuthApi.guardarPerfilPartilhado(credencial.user.uid, {
@@ -22092,9 +22108,53 @@ function obTraduzirErroFirebase(e){
 // Chamado pelo módulo Firebase assim que há uma sessão válida (login novo ou já existente
 // ao reabrir a app). Carrega o perfil guardado (nome da criança, etc.) para dentro da app
 // já iniciada pelo script principal, sem repetir o questionário.
+// Versão dos Termos e da Política de Privacidade (a data em privacidade.html e termos.html).
+// Se mudares os textos, muda esta data: quem já aceitou volta a ver o aviso uma vez.
+const VERSAO_TERMOS = '2026-11-24';
+
+// Aviso único para contas criadas antes desta versão: pede a aceitação e guarda-a na conta.
+function mostrarAceitacaoTermos(user){
+  if(document.getElementById('aviso-termos')) return;
+  const f = document.createElement('div');
+  f.id = 'aviso-termos';
+  f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+  f.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,30,35,.7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;';
+  f.innerHTML = `<div style="background:var(--areia-clara,#fff);color:var(--texto,#22313A);border-radius:22px;padding:24px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35);">
+    <h3 style="margin:0 0 10px;font-size:19px;">Atualizámos os nossos Termos</h3>
+    <p style="font-size:14px;line-height:1.55;margin:0 0 14px;">Para continuares a usar a EduKids, lê e aceita os documentos abaixo. Explicam que dados guardamos e que direitos tens.</p>
+    <label class="ob-checkbox-linha"><input type="checkbox" id="aviso-termos-1"><span>Li e concordo com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <label class="ob-checkbox-linha"><input type="checkbox" id="aviso-termos-2"><span>Autorizo o tratamento dos dados da criança que indiquei, incluindo dados de saúde, para personalizar a app. Posso retirar esta autorização apagando a conta.</span></label>
+    <p id="aviso-termos-erro" style="color:var(--erro,#b3452c);font-size:13px;min-height:1em;margin:0 0 8px;"></p>
+    <button type="button" class="btn-primario" id="aviso-termos-ok" disabled style="width:100%;">Aceitar e continuar</button>
+    <button type="button" class="btn-secundario" id="aviso-termos-sair" style="width:100%;margin-top:8px;">Terminar sessão</button>
+  </div>`;
+  document.body.appendChild(f);
+  const c1 = f.querySelector('#aviso-termos-1'), c2 = f.querySelector('#aviso-termos-2'), ok = f.querySelector('#aviso-termos-ok');
+  const atualizar = () => { ok.disabled = !(c1.checked && c2.checked); };
+  c1.addEventListener('change', atualizar); c2.addEventListener('change', atualizar);
+  f.querySelector('#aviso-termos-sair').addEventListener('click', () => { try{ terminarSessao(); }catch(e){ window.firebaseAuthApi.sair(); } });
+  ok.addEventListener('click', async () => {
+    ok.disabled = true; ok.textContent = 'A guardar...';
+    try{
+      const agora = new Date().toISOString();
+      await window.firebaseAuthApi.guardarPerfil(user.uid, {
+        aceitouTermos: { versao: VERSAO_TERMOS, em: agora },
+        consentimentoSaude: { versao: VERSAO_TERMOS, em: agora },
+      });
+      f.remove();
+    }catch(e){
+      f.querySelector('#aviso-termos-erro').textContent = 'Não foi possível guardar. Verifica a ligação e tenta de novo.';
+      ok.disabled = false; ok.textContent = 'Aceitar e continuar';
+    }
+  });
+}
+
 window.aoEntrarNaApp = async function(user){
   try{
     const perfilProprio = await window.firebaseAuthApi.lerPerfil(user.uid);
+    if(perfilProprio && (!perfilProprio.aceitouTermos || perfilProprio.aceitouTermos.versao !== VERSAO_TERMOS)){
+      mostrarAceitacaoTermos(user);
+    }
     // Se esta conta está ligada ao perfil de outra pessoa (código de convite usado numa
     // sessão anterior), uidPerfilAtivo tem de apontar para esse perfil partilhado, não
     // para o uid desta própria conta — sem isto, a ligação perdia-se sempre que a app
