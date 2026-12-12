@@ -3315,6 +3315,7 @@
 
       <!-- ===================== FERRAMENTAS (antes no ecrã de administração) ===================== -->
       <div class="painel-aba" data-aba="ferramentas">
+<div id="licenca-estado" style="display:none;background:var(--areia-clara,#fff);border:2px solid var(--salva-clara,#DCE7DF);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px;"></div>
 
       <div class="titulo-secao">Gerir Vídeos</div>
       <div class="subtitulo-secao">Adiciona links do YouTube, Vimeo ou ficheiros de vídeo</div>
@@ -4535,6 +4536,8 @@
           await deleteUser(auth.currentUser);
         },
         guardarPerfil: (uid, dados) => setDoc(doc(db, "perfis", uid), dados, { merge: true }),
+        // Licença de apoiante (atribuída à mão no admin.html). Só leitura aqui.
+        lerLicenca: async (uid) => { const s = await getDoc(doc(db, "licencas", uid)); return s.exists() ? s.data() : null; },
         lerPerfil: async (uid) => {
           const snap = await getDoc(doc(db, "perfis", uid));
           return snap.exists() ? snap.data() : null;
@@ -4709,7 +4712,7 @@
 </script>
 
 <script>
-window.APP_VERSION = '1.57.63';
+window.APP_VERSION = '1.57.65';
 
 /* ======================= DADOS ======================= */
 
@@ -5551,7 +5554,27 @@ const NIVEIS_OPOSTOS = {
   ]},
 };
 
+// Mais pares por nível, para as rondas não serem sempre as mesmas. Cada ronda usa 5 pares, dando prioridade aos que ainda não saíram.
+(function(){
+  const P = (e1,t1,e2,t2) => ({ pista:{emoji:e1, texto:t1}, oposto:{emoji:e2, texto:t2} });
+  NIVEIS_OPOSTOS[1].pares.push(
+    P('😃','acordado','😴','a dormir'), P('👍','bom','👎','mau'), P('🍪','muito','🫙','pouco'),
+    P('➕','mais','➖','menos'), P('🚪','entrar','🏃','sair'), P('🔼','subir','🔽','descer'),
+    P('👋','olá','🖐️','adeus'), P('🙂','sim','🙅','não'), P('🐢','devagar','🐇','depressa'),
+    P('☀️','sol','🌧️','chuva'));
+  NIVEIS_OPOSTOS[2].pares.push(
+    P('🪨','pesado','🪶','leve'), P('🧱','duro','🧸','mole'), P('💡','ligado','🌑','desligado'),
+    P('🔓','abrir','🔒','fechar'), P('😋','doce','🍋','azedo'), P('👶','bebé','🧓','idoso'),
+    P('🏠','dentro','🌳','fora'), P('🔥','aquecer','🧊','arrefecer'), P('🧍','perto','🔭','longe'),
+    P('🌅','manhã','🌇','tarde'));
+  NIVEIS_OPOSTOS[3].pares.push(
+    P('😊','alegre','😠','zangado'), P('🤗','generoso','🤏','forreta'), P('🧠','esperto','🥴','distraído'),
+    P('🙌','começar','🏁','acabar'), P('🌞','claro','🌚','escuro'), P('🤝','juntar','✂️','separar'),
+    P('🌄','nascer','🌆','pôr-do-sol'), P('📈','aumentar','📉','diminuir'), P('😮','surpresa','😌','calma'),
+    P('🏔️','montanha','🏖️','praia'));
+})();
 let opostosNivelAtual = 1, opostosRondaAtual = 0, opostosTotalRondas = 5;
+let opostosParesRonda = [];
 let opostosNivelConteudo = 1;
 let opostosErrouNestaRonda = false, opostosTeveErro = false;
 let opostosRondasDificeisSeguidas = 0;
@@ -5575,7 +5598,9 @@ function iniciarJogoOpostos(){
   opostosNivelAtual = obterNivelAtual('opostos');
   opostosNivelConteudo = obterNivelParaRonda('opostos');
   const config = NIVEIS_OPOSTOS[opostosNivelConteudo] || NIVEIS_OPOSTOS[1];
-  opostosTotalRondas = config.pares.length;
+  // 5 pares por ronda: primeiro os que ainda não saíram (ou saíram há mais tempo)
+  opostosParesRonda = ordenarPorNovidade('opostos:' + opostosNivelConteudo, config.pares, p => 'op:' + p.pista.texto).slice(0, 5);
+  opostosTotalRondas = opostosParesRonda.length;
   opostosRondaAtual = 0;
   opostosTeveErro = false;
   opostosRondasDificeisSeguidas = 0;
@@ -5592,13 +5617,14 @@ function proximaRondaOpostos(){
   if(estadoAnterior) estadoAnterior.textContent = '';
 
   const config = NIVEIS_OPOSTOS[opostosNivelConteudo] || NIVEIS_OPOSTOS[1];
-  const par = config.pares[opostosRondaAtual];
+  const par = opostosParesRonda[opostosRondaAtual];
+  registarVisto('opostos:' + opostosNivelConteudo, 'op:' + par.pista.texto);
   document.getElementById('pista-opostos').innerHTML = `${par.pista.emoji}<div style="font-size:20px;margin-top:4px;">${escaparHtml(par.pista.texto)}</div>`;
 
   // Distratores: opostos de OUTROS pares do mesmo nível, nunca aleatórios de todo o
   // banco — assim as opções erradas são sempre conceitos de opostos válidos, só que não
   // é o par certo para esta pista, o que exige atenção real ao significado da pista.
-  const outrosOpostos = config.pares.filter(p => p !== par).map(p => p.oposto);
+  const outrosOpostos = config.pares.filter(p => p !== par && p.oposto.texto !== par.oposto.texto && p.pista.texto !== par.oposto.texto).map(p => p.oposto);
   const distratores = embaralhar(outrosOpostos).slice(0, 3);
   const opcoes = embaralhar([par.oposto, ...distratores]);
   opostosIndiceAlvoAtual = opcoes.indexOf(par.oposto);
@@ -8067,6 +8093,85 @@ function sugerirAvancoAnoEscolarSeAplicavel(chave, nivelDaSessao){
   return true;
 }
 
+/* ===== Variedade nos jogos: memória do que já saiu =====
+   Guarda (só neste aparelho, não sincroniza) as últimas perguntas vistas por jogo e criança, e dá prioridade às novas. */
+function idVisto(txt){ let h = 0; const t = String(txt); for(let i = 0; i < t.length; i++){ h = (h * 31 + t.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+function lerVistos(){ try{ return JSON.parse(localStorage.getItem(chaveCrianca('mundoDoEduardo_vistos_v1')) || '{}') || {}; }catch(e){ return {}; } }
+function registarVisto(grupo, id){
+  try{
+    const v = lerVistos(); const l = (v[grupo] || []).filter(x => x !== id); l.push(id);
+    v[grupo] = l.slice(-300);
+    localStorage.setItem(chaveCrianca('mundoDoEduardo_vistos_v1'), JSON.stringify(v));
+  }catch(e){ /* não é crítico */ }
+}
+// Primeiro os que ainda não saíram (por ordem aleatória), depois os que saíram há mais tempo.
+function ordenarPorNovidade(grupo, itens, idDe){
+  const vistos = lerVistos()[grupo] || [], pos = new Map(vistos.map((x, i) => [x, i]));
+  const novos = embaralhar(itens.filter(it => !pos.has(idDe(it))));
+  const velhos = itens.filter(it => pos.has(idDe(it))).sort((a, b) => pos.get(idDe(a)) - pos.get(idDe(b)));
+  return novos.concat(velhos);
+}
+function idPerguntaQuiz(chave, q){
+  if(q.id) return q.id;
+  if(chave === 'letras' && Array.isArray(q.o) && q.c != null) return 'letras:' + q.o[q.c];
+  return 'q:' + idVisto(q.p);
+}
+const RONDA_QUIZ_GERADO = 6; // perguntas por ronda nos jogos com geração automática
+
+// Geradores: criam perguntas novas no mesmo formato do banco, para a criança não ver sempre as mesmas.
+function inteiroAte(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function gerarNumeros(nivel, ano, n){
+  const out = [], vistos = new Set();
+  const opcoesPara = (resp, passo) => {
+    const cand = new Set(); [1, -1, passo, -passo, 2, -2, 10, -10].forEach(d => { const v = resp + d; if(v >= 0 && v !== resp) cand.add(v); });
+    return embaralhar([...cand]).slice(0, 3).concat(resp);
+  };
+  for(let tent = 0; tent < 60 && out.length < n; tent++){
+    let termos, passo;
+    if(nivel === 1){
+      passo = [1, 2, 3, 5, 10][inteiroAte(0, 4)]; const desc = Math.random() < 0.3;
+      const ini = desc ? passo * inteiroAte(6, 10) : passo * inteiroAte(0, 4) + inteiroAte(0, passo > 3 ? 0 : 5);
+      termos = [0,1,2,3,4].map(i => desc ? ini - passo * i : ini + passo * i);
+    }else if(nivel === 2){
+      passo = [3, 4, 6, 7, 8, 9, 11, 12, 15, 20, 25, 50][inteiroAte(0, 11)]; const desc = Math.random() < 0.35;
+      const ini = desc ? passo * inteiroAte(6, 9) : inteiroAte(1, 3) * passo;
+      termos = [0,1,2,3,4].map(i => desc ? ini - passo * i : ini + passo * i);
+    }else{
+      if(ano !== null && ano < 4) return out;
+      if(Math.random() < 0.5){ const f = inteiroAte(2, 3), ini = inteiroAte(1, 4); passo = ini; termos = [0,1,2,3,4].map(i => ini * Math.pow(f, i)); }
+      else{ const ini = inteiroAte(1, 10); passo = 4; let v = ini; termos = [v]; for(let i = 1; i <= 4; i++){ v += i; termos.push(v); } }
+    }
+    if(termos.some(t => t < 0)) continue;
+    const resp = termos[4], p = termos.slice(0, 4).join(', ') + ', ___';
+    if(vistos.has(p)) continue; vistos.add(p);
+    const o = opcoesPara(resp, passo); const certa = o.indexOf(resp);
+    out.push({ p, o: o.map(String), c: certa, nivel, anoMin: nivel === 1 ? 1 : nivel === 2 ? 2 : 4, id: 'num:' + p });
+  }
+  return out;
+}
+const PALAVRAS_LETRAS = {
+  1: [['SOL','astro que ilumina o dia'],['LUA','brilha no céu de noite'],['MAR','onde nadam os peixes'],['OVO','a galinha põe'],['UVA','fruta pequena e redonda'],
+      ['SAPO','animal que salta e coaxa'],['LOBO','animal da floresta que uiva'],['RATO','animal pequeno que gosta de queijo'],['BOLA','brinquedo redondo'],['MESA','onde comemos'],
+      ['DEDO','parte da mão'],['BOCA','serve para comer e falar'],['PATO','ave que nada e faz quá'],['FADA','tem uma varinha mágica']],
+  2: [['CARRO','tem quatro rodas'],['PORTA','por onde se entra'],['LEITE','bebida branca'],['CHAVE','abre a porta'],['BOLO','doce de aniversário'],
+      ['NUVEM','está no céu e traz chuva'],['TIGRE','felino às riscas'],['ZEBRA','cavalo às riscas'],['URSO','animal grande e peludo'],['PRATO','onde se põe a comida'],
+      ['COPO','serve para beber'],['SUMO','bebida de fruta'],['PRAIA','tem areia e mar'],['PIANO','instrumento com teclas']],
+  3: [['ESCOLA','onde aprendemos'],['JANELA','deixa entrar a luz'],['CAMISA','peça de roupa'],['BANANA','fruta amarela'],['CAVALO','animal que galopa'],
+      ['COELHO','tem orelhas compridas'],['ABELHA','faz mel'],['MACACO','animal que trepa às árvores'],['CADEIRA','onde nos sentamos'],['SAPATO','calça-se no pé'],
+      ['BICICLETA','tem dois pedais e duas rodas']],
+};
+function gerarLetras(nivel){
+  const lista = PALAVRAS_LETRAS[nivel] || [];
+  const baralhar = pal => { for(let t = 0; t < 12; t++){ const a = embaralhar(pal.split('')).join(''); if(a !== pal) return a; } return pal.split('').reverse().join(''); };
+  return lista.map(([pal, pista]) => {
+    const erradas = new Set(); for(let t = 0; t < 30 && erradas.size < 3; t++){ const a = baralhar(pal); if(a !== pal) erradas.add(a); }
+    if(erradas.size < 3) return null;
+    const o = embaralhar([pal, ...erradas]);
+    return { p: 'Ordena: ' + baralhar(pal).split('').join('-') + ' (' + pista + ')', o, c: o.indexOf(pal), nivel, anoMin: nivel, id: 'letras:' + pal };
+  }).filter(Boolean);
+}
+const GERADORES_QUIZ = { numeros: (nivel, ano) => gerarNumeros(nivel, ano, 14), letras: (nivel) => gerarLetras(nivel) };
+
 function montarQuizProgressivo(chave){
   const banco = quizzes[chave] || [];
   const nivel = obterNivelAtual(chave);
@@ -8104,7 +8209,17 @@ function montarQuizProgressivo(chave){
       // ligeiramente avançado do que travar a atividade por completo.
     }
   }
-  return embaralhar(doNivel).map(embaralharOpcoes);
+  const gerador = GERADORES_QUIZ[chave];
+  if(gerador && doNivel.length){
+    try{
+      const nivelEf = doNivel[0].nivel || nivel;
+      const jaExiste = new Set(doNivel.map(q => idPerguntaQuiz(chave, q)));
+      const extra = gerador(nivelEf, anoEscolar).filter(q => !jaExiste.has(q.id));
+      const pool = ordenarPorNovidade('quiz:' + chave, doNivel.concat(extra), q => idPerguntaQuiz(chave, q));
+      return pool.slice(0, RONDA_QUIZ_GERADO).map(embaralharOpcoes);
+    }catch(e){ /* se a geração falhar, segue com o banco normal */ }
+  }
+  return ordenarPorNovidade('quiz:' + chave, doNivel, q => idPerguntaQuiz(chave, q)).map(embaralharOpcoes);
 }
 
 let estrelas = 3;
@@ -11911,6 +12026,7 @@ function renderQuiz(){
     return;
   }
   const q = quizAtual[quizIndex];
+  registarVisto('quiz:' + quizChave, idPerguntaQuiz(quizChave, q));
   quizTentativasNaPergunta = 0; // nova pergunta: reinicia a hierarquia de dicas
   quizMarcaTempoPergunta = Date.now(); // início da contagem de latência para esta pergunta
   const pct = Math.round((quizAcertosSeguidos/quizAtual.length)*100);
@@ -22113,6 +22229,18 @@ function obTraduzirErroFirebase(e){
 const VERSAO_TERMOS = '2026-11-24';
 
 // Aviso único para contas criadas antes desta versão: pede a aceitação e guarda-a na conta.
+// Licença de apoiante: atribuída à mão no admin.html. Por agora só é mostrada; ainda não bloqueia nenhuma função.
+// Para limitar uma função a apoiantes, usa: if(temLicenca()) { ... }
+window.licencaAtiva = false; window.licencaAte = null;
+function temLicenca(){ return window.licencaAtiva === true; }
+function atualizarLicencaNaUI(){
+  const el = document.getElementById('licenca-estado'); if(!el) return;
+  if(!temLicenca()){ el.style.display = 'none'; return; }
+  const ate = window.licencaAte ? ' até ' + new Date(window.licencaAte).toLocaleDateString('pt-PT') : '';
+  el.textContent = '💛 Obrigado por apoiares a EduKids! Licença de apoiante ativa' + ate + '.';
+  el.style.display = 'block';
+}
+
 function mostrarAceitacaoTermos(user){
   if(document.getElementById('aviso-termos')) return;
   const f = document.createElement('div');
@@ -22155,6 +22283,12 @@ window.aoEntrarNaApp = async function(user){
     if(perfilProprio && (!perfilProprio.aceitouTermos || perfilProprio.aceitouTermos.versao !== VERSAO_TERMOS)){
       mostrarAceitacaoTermos(user);
     }
+    try{
+      const lic = await window.firebaseAuthApi.lerLicenca(user.uid);
+      window.licencaAtiva = !!(lic && lic.ativa && (!lic.ate || lic.ate > Date.now()));
+      window.licencaAte = lic && lic.ate ? lic.ate : null;
+      atualizarLicencaNaUI();
+    }catch(e){ /* sem licença ou sem ligação: a app funciona como sempre */ }
     // Se esta conta está ligada ao perfil de outra pessoa (código de convite usado numa
     // sessão anterior), uidPerfilAtivo tem de apontar para esse perfil partilhado, não
     // para o uid desta própria conta — sem isto, a ligação perdia-se sempre que a app

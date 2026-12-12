@@ -1,0 +1,27 @@
+// Acrescenta este bloco ao teu firestore.rules, dentro de "match /databases/{database}/documents { ... }".
+// Troca O_TEU_UID pelo UID que o admin.html mostra depois de entrares pela primeira vez.
+
+function eAdmin() {
+  return request.auth != null && request.auth.uid == 'O_TEU_UID';
+}
+
+match /metricas/{uid} {
+  // Cada conta só escreve o seu próprio registo, e só com estes campos.
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['email','criadoEm','ultimaAtividade','versao','instalada']);
+  // Só tu consegues ler o conjunto (o próprio utilizador também pode ler e apagar o seu).
+  allow read: if eAdmin() || (request.auth != null && request.auth.uid == uid);
+  allow delete: if request.auth != null && request.auth.uid == uid;
+}
+
+// ---- Contador público (landing) — acrescenta também, junto ao bloco anterior ----
+match /publico/{doc} {
+  allow read: if true;        // qualquer pessoa pode ler o número
+  allow write: if eAdmin();   // só tu o alteras
+}
+
+// ---- Licenças de apoiante — acrescenta também, junto aos blocos anteriores ----
+match /licencas/{uid} {
+  allow read: if request.auth != null && (request.auth.uid == uid || eAdmin());  // cada um vê a sua; tu vês todas
+  allow write: if eAdmin();                                                       // só tu atribuis licenças
+}

@@ -62,9 +62,10 @@ code{background:var(--linha);padding:2px 6px;border-radius:6px;word-break:break-
       </div>
       <h2>Versões da app em uso</h2><div class="card suave" id="versoes"></div>
       <h2>Utilizadores</h2>
+      <p class="suave" style="margin:0 0 8px">Licença de apoiante: <label>duração <input id="lic-meses" type="number" min="0" max="120" value="12" style="width:70px"> meses</label> (0 = sem fim). Clica em «Dar licença» na linha do utilizador.</p>
       <div class="topo" style="margin-bottom:8px"><input id="filtro" type="search" placeholder="Procurar por email" style="flex:1;min-width:180px"><button class="s" id="csv">⬇️ Exportar CSV</button></div>
       <div class="card tabela"><table><thead><tr>
-        <th data-k="email">Email</th><th data-k="criadoEm">Criado</th><th data-k="ultimaAtividade">Última atividade</th><th data-k="versao">Versão</th><th data-k="instalada">Instalada</th>
+        <th data-k="email">Email</th><th data-k="criadoEm">Criado</th><th data-k="ultimaAtividade">Última atividade</th><th data-k="versao">Versão</th><th data-k="instalada">Instalada</th><th data-k="licAtiva">Licença</th>
       </tr></thead><tbody id="corpo"></tbody></table></div>
       <p class="suave" id="rodape"></p>
     </div>
@@ -88,7 +89,7 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIA = 86400000;
-let linhas = [], ordem = { k: 'ultimaAtividade', d: -1 };
+let licencas = {}, linhas = [], ordem = { k: 'ultimaAtividade', d: -1 };
 
 const data = ms => ms ? new Date(ms).toLocaleDateString('pt-PT') : '—';
 
@@ -110,19 +111,24 @@ onAuthStateChanged(auth, async user => {
       uid: d.id, email: v.email || '', criadoEm: v.criadoEm || 0,
       ultimaAtividade: v.ultimaAtividade && v.ultimaAtividade.toMillis ? v.ultimaAtividade.toMillis() : 0,
       versao: v.versao || '', instalada: !!v.instalada }; });
+    licencas = {};
+    try{ (await getDocs(collection(db, 'licencas'))).forEach(d => { licencas[d.id] = d.data(); }); }
+    catch(e){ $('rodape').textContent = 'As licenças ainda não estão disponíveis: falta a regra "licencas" no Firestore.'; }
+    linhas.forEach(l => { l.licAtiva = licAtiva(l.uid) ? 1 : 0; });
     mostrar(); contador(user);
   }catch(err){
     $('uid').textContent = user.uid; $('sem-acesso').hidden = false;
   }
 });
 
+function licAtiva(uid){ const d = licencas[uid]; return !!(d && d.ativa && (!d.ate || d.ate > Date.now())); }
 function mostrar(){
   const agora = Date.now();
   const ativos = d => linhas.filter(l => l.ultimaAtividade && agora - l.ultimaAtividade < d * DIA).length;
   const kpi = (n, t) => `<div class="card kpi"><b>${n}</b><span>${t}</span></div>`;
   $('kpis').innerHTML = kpi(linhas.length, 'Utilizadores') + kpi(ativos(1), 'Ativos hoje') + kpi(ativos(7), 'Ativos em 7 dias')
     + kpi(ativos(30), 'Ativos em 30 dias') + kpi(linhas.filter(l => l.criadoEm && agora - l.criadoEm < 30 * DIA).length, 'Novos em 30 dias')
-    + kpi(linhas.filter(l => l.instalada).length, 'Com a app instalada');
+    + kpi(linhas.filter(l => l.instalada).length, 'Com a app instalada') + kpi(linhas.filter(l => l.licAtiva).length, 'Com licença');
   const v = {}; linhas.forEach(l => { const k = l.versao || 'desconhecida'; v[k] = (v[k] || 0) + 1; });
   $('versoes').innerHTML = Object.keys(v).sort().reverse().map(k => `<b>${esc(k)}</b>: ${v[k]}`).join(' &nbsp;·&nbsp; ') || '—';
   tabela(); $('dados').hidden = false;
@@ -155,11 +161,32 @@ $('ct-guardar').addEventListener('click', async () => {
   }catch(e){ $('ct-estado').textContent = 'Não foi possível guardar. Verifica as regras do Firestore.'; }
 });
 
+function celulaLicenca(x){
+  const d = licencas[x.uid];
+  if(x.licAtiva) return `✅ ${d.ate ? 'até ' + data(d.ate) : 'sem fim'} <button class="s" data-lic="${esc(x.uid)}" data-acao="retirar" style="padding:4px 10px">Retirar</button>`;
+  return `<button class="s" data-lic="${esc(x.uid)}" data-acao="dar" style="padding:4px 10px">Dar licença</button>`;
+}
+$('corpo').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-lic]'); if(!b) return;
+  const uid = b.dataset.lic, dar = b.dataset.acao === 'dar';
+  const meses = Math.max(0, parseInt($('lic-meses').value, 10) || 0);
+  b.disabled = true;
+  try{
+    const dados = dar
+      ? { ativa: true, plano: 'apoiante', ate: meses > 0 ? Date.now() + Math.round(meses * 30.44 * DIA) : null, atualizadoEm: serverTimestamp() }
+      : { ativa: false, atualizadoEm: serverTimestamp() };
+    await setDoc(doc(db, 'licencas', uid), dados, { merge: true });
+    licencas[uid] = Object.assign({}, licencas[uid], dados);
+    linhas.forEach(l => { l.licAtiva = licAtiva(l.uid) ? 1 : 0; });
+    mostrar();
+  }catch(err){ b.disabled = false; $('rodape').textContent = 'Não foi possível guardar a licença. Faltam as regras de "licencas" no Firestore?'; }
+});
+
 function tabela(){
   const f = $('filtro').value.trim().toLowerCase();
   const l = linhas.filter(x => !f || x.email.toLowerCase().includes(f))
     .sort((a, b) => (a[ordem.k] > b[ordem.k] ? 1 : a[ordem.k] < b[ordem.k] ? -1 : 0) * ordem.d);
-  $('corpo').innerHTML = l.map(x => `<tr><td>${esc(x.email)}</td><td>${data(x.criadoEm)}</td><td>${data(x.ultimaAtividade)}</td><td>${esc(x.versao)}</td><td>${x.instalada ? 'Sim' : 'Não'}</td></tr>`).join('');
+  $('corpo').innerHTML = l.map(x => `<tr><td>${esc(x.email)}</td><td>${data(x.criadoEm)}</td><td>${data(x.ultimaAtividade)}</td><td>${esc(x.versao)}</td><td>${x.instalada ? 'Sim' : 'Não'}</td><td>${celulaLicenca(x)}</td></tr>`).join('');
   $('rodape').textContent = `${l.length} de ${linhas.length} utilizadores. A "última atividade" é atualizada no máximo uma vez por dia e por aparelho.`;
 }
 $('filtro').addEventListener('input', tabela);
@@ -168,8 +195,8 @@ document.querySelectorAll('th').forEach(th => th.addEventListener('click', () =>
 }));
 $('csv').addEventListener('click', () => {
   const cel = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const csv = ['email,criado,ultima_atividade,versao,instalada'].concat(linhas.map(x =>
-    [x.email, x.criadoEm ? new Date(x.criadoEm).toISOString() : '', x.ultimaAtividade ? new Date(x.ultimaAtividade).toISOString() : '', x.versao, x.instalada ? 'sim' : 'nao'].map(cel).join(','))).join('\n');
+  const csv = ['email,criado,ultima_atividade,versao,instalada,licenca'].concat(linhas.map(x =>
+    [x.email, x.criadoEm ? new Date(x.criadoEm).toISOString() : '', x.ultimaAtividade ? new Date(x.ultimaAtividade).toISOString() : '', x.versao, x.instalada ? 'sim' : 'nao', x.licAtiva ? 'sim' : 'nao'].map(cel).join(','))).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'edukids-utilizadores.csv'; a.click(); URL.revokeObjectURL(a.href);
