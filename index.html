@@ -4712,7 +4712,7 @@
 </script>
 
 <script>
-window.APP_VERSION = '1.57.65';
+window.APP_VERSION = '1.57.70';
 
 /* ======================= DADOS ======================= */
 
@@ -7523,7 +7523,7 @@ const quizzes = {
     {p:"Qual destas palavras significa \"rápido\" em inglês?", o:["Slow","Fast","Big","Small"], c:1, nivel:2, anoMin:3},
     {p:"Como se diz \"Que horas são?\" em inglês?", o:["What time is it?","What time it is?","How time is?","What is the time now question"], c:0, nivel:3, anoMin:5},
     {p:"Qual é o passado de \"go\" (ir) em inglês?", o:["Goed","Gone","Went","Going"], c:2, nivel:3, anoMin:5},
-    {p:"Como se diz \"Eu tenho treze anos\" em inglês?", o:["I have thirteen years","I am thirteen years old","I am thirteen","I has thirteen"], c:1, nivel:3, anoMin:5},
+    {p:"Como se diz \"Eu tenho treze anos\" em inglês?", o:["I have thirteen years","I am thirteen years old","I are thirteen years old","I has thirteen"], c:1, nivel:3, anoMin:5},
   ],
   espanhol: [
     {p:"Como se diz \"cão\" em espanhol?", o:["Gato","Perro","Pájaro","Pez"], c:1, nivel:1, anoMin:2},
@@ -7535,7 +7535,7 @@ const quizzes = {
     {p:"Qual destas palavras significa \"rápido\" em espanhol?", o:["Lento","Rápido","Grande","Pequeño"], c:1, nivel:2, anoMin:3},
     {p:"Como se diz \"Que horas são?\" em espanhol?", o:["¿Qué hora es?","¿Qué hora son?","¿Cómo hora es?","¿Qué es la hora ahora?"], c:0, nivel:3, anoMin:5},
     {p:"Qual é o passado de \"ir\" (ir) em espanhol, na 1ª pessoa?", o:["Iba","Fui","Iré","Voy"], c:1, nivel:3, anoMin:5},
-    {p:"Como se diz \"Eu tenho treze anos\" em espanhol?", o:["Tengo trece años","Soy trece años","Estoy trece","Tengo trece"], c:0, nivel:3, anoMin:5},
+    {p:"Como se diz \"Eu tenho treze anos\" em espanhol?", o:["Tengo trece años","Soy trece años","Estoy trece","Tengo trece año"], c:0, nivel:3, anoMin:5},
   ],
   analogias: [
     {p:"Chave está para fechadura, assim como chave-de-fendas está para ___", o:["Martelo","Parafuso","Prego","Serra"], c:1, nivel:1, anoMin:1},
@@ -7554,6 +7554,323 @@ const quizzes = {
     {p:"Autor está para livro, assim como pintor está para ___", o:["Pincel","Quadro","Tinta","Tela"], c:1, nivel:3, anoMin:4},
   ],
 };
+
+// Mais perguntas de Verdadeiro ou Falso e de Analogias (cada ronda mostra 6, dando prioridade às que ainda não saíram).
+(function(){
+  const V = (txt, certo, nivel, anoMin) => ({ p: txt + ' Verdadeiro ou Falso?', o: ['Verdadeiro', 'Falso'], c: certo ? 0 : 1, nivel, anoMin });
+  quizzes.vf.push(
+    // Nível 1
+    V('A água do mar é salgada.', true, 1, 1), V('Os cães têm quatro patas.', true, 1, 1), V('Uma semana tem oito dias.', false, 1, 1),
+    V('O fogo é frio.', false, 1, 1), V('A vaca dá-nos leite.', true, 1, 1), V('Os pássaros têm dentes.', false, 1, 1),
+    V('Um círculo tem cantos.', false, 1, 1), V('As abelhas fazem mel.', true, 1, 1), V('Os peixes vivem na água.', true, 1, 1),
+    V('O número 5 é maior do que o número 8.', false, 1, 1), V('Uma bicicleta tem duas rodas.', true, 1, 1), V('As galinhas põem ovos.', true, 1, 1),
+    V('O gelo é água congelada.', true, 1, 2), V('De noite vemos o Sol no céu.', false, 1, 1),
+    // Nível 2
+    V('A Lua dá voltas à volta da Terra.', true, 2, 3), V('Os morcegos são aves.', false, 2, 3), V('As plantas precisam de luz para crescer.', true, 2, 3),
+    V('O Porto é a capital de Portugal.', false, 2, 3), V('Os golfinhos são peixes.', false, 2, 3), V('Um quilómetro tem mil metros.', true, 2, 3),
+    V('A baleia é um mamífero.', true, 2, 3), V('O vidro conduz bem a eletricidade.', false, 2, 3), V('Os insetos têm seis patas.', true, 2, 3),
+    V('O Tejo é um rio português.', true, 2, 3), V('A Terra demora um ano a dar uma volta ao Sol.', true, 2, 3), V('Os répteis têm penas.', false, 2, 3),
+    V('Um prego de ferro flutua na água.', false, 2, 3), V('O ouro é um metal.', true, 2, 3),
+    // Nível 3
+    V('O Sol é maior do que a Terra.', true, 3, 4), V('O som viaja no vácuo.', false, 3, 4), V('A Antártida é o continente mais frio.', true, 3, 4),
+    V('A fotossíntese acontece nas folhas das plantas.', true, 3, 4), V('Os humanos têm dois pulmões.', true, 3, 4), V('A velocidade da luz é maior do que a do som.', true, 3, 4),
+    V('Os átomos são maiores do que as células.', false, 3, 5), V('O oxigénio é um gás de que precisamos para respirar.', true, 3, 4), V('A Lua é um planeta.', false, 3, 4),
+    V('O ponto mais alto de Portugal continental fica na Serra da Estrela.', true, 3, 4), V('A água é composta por hidrogénio e oxigénio.', true, 3, 5),
+    V('A soma dos ângulos de um triângulo é 180 graus.', true, 3, 5), V('O Equador divide a Terra em hemisfério norte e hemisfério sul.', true, 3, 4), V('O Brasil fica em África.', false, 3, 4),
+    V('O Sol gira à volta da Terra.', false, 3, 4), V('O ferro é um gás à temperatura ambiente.', false, 3, 4), V('A Península Ibérica fica na Ásia.', false, 3, 4)
+  );
+  const A = (txt, certa, erradas, nivel, anoMin) => ({ p: txt, o: [certa, ...erradas], c: 0, nivel, anoMin });
+  quizzes.analogias.push(
+    // Nível 1
+    A('Olho está para ver, assim como ouvido está para ___', 'Ouvir', ['Cheirar', 'Falar', 'Tocar'], 1, 1),
+    A('Cão está para casota, assim como pássaro está para ___', 'Ninho', ['Prato', 'Cama', 'Rio'], 1, 1),
+    A('Sol está para dia, assim como lua está para ___', 'Noite', ['Manhã', 'Tarde', 'Verão'], 1, 1),
+    A('Pé está para sapato, assim como mão está para ___', 'Luva', ['Meia', 'Chapéu', 'Camisa'], 1, 1),
+    A('Frio está para gelo, assim como quente está para ___', 'Fogo', ['Neve', 'Água', 'Vento'], 1, 1),
+    A('Pequeno está para grande, assim como curto está para ___', 'Comprido', ['Largo', 'Baixo', 'Fino'], 1, 1),
+    A('Abelha está para mel, assim como vaca está para ___', 'Leite', ['Ovos', 'Lã', 'Pão'], 1, 1),
+    A('Ovelha está para lã, assim como pássaro está para ___', 'Penas', ['Escamas', 'Espinhos', 'Pelo'], 1, 1),
+    A('Dia está para acordar, assim como noite está para ___', 'Dormir', ['Correr', 'Nadar', 'Pintar'], 1, 1),
+    A('Escola está para aluno, assim como hospital está para ___', 'Doente', ['Professor', 'Cozinheiro', 'Motorista'], 1, 1),
+    A('Lápis está para escrever, assim como colher está para ___', 'Comer', ['Dormir', 'Correr', 'Cantar'], 1, 1),
+    A('Rio está para água, assim como deserto está para ___', 'Areia', ['Gelo', 'Erva', 'Lama'], 1, 1),
+    // Nível 2
+    A('Pata está para cão, assim como asa está para ___', 'Pássaro', ['Peixe', 'Gato', 'Cavalo'], 2, 2),
+    A('Livro está para biblioteca, assim como medicamento está para ___', 'Farmácia', ['Padaria', 'Escola', 'Cinema'], 2, 2),
+    A('Padeiro está para pão, assim como sapateiro está para ___', 'Sapatos', ['Bolos', 'Livros', 'Casas'], 2, 2),
+    A('Verão está para calor, assim como inverno está para ___', 'Frio', ['Flores', 'Praia', 'Folhas'], 2, 2),
+    A('Dentista está para dentes, assim como oculista está para ___', 'Olhos', ['Ouvidos', 'Pés', 'Mãos'], 2, 2),
+    A('Agricultor está para campo, assim como pescador está para ___', 'Mar', ['Floresta', 'Cidade', 'Montanha'], 2, 2),
+    A('Dois está para par, assim como três está para ___', 'Ímpar', ['Dobro', 'Metade', 'Soma'], 2, 3),
+    A('Letra está para palavra, assim como palavra está para ___', 'Frase', ['Sílaba', 'Número', 'Desenho'], 2, 3),
+    A('Segundo está para minuto, assim como minuto está para ___', 'Hora', ['Dia', 'Semana', 'Mês'], 2, 3),
+    A('Quilograma está para peso, assim como metro está para ___', 'Comprimento', ['Tempo', 'Temperatura', 'Velocidade'], 2, 3),
+    A('Cavalo está para estábulo, assim como porco está para ___', 'Pocilga', ['Aquário', 'Ninho', 'Colmeia'], 2, 2),
+    A('Fruta está para pomar, assim como flor está para ___', 'Jardim', ['Oceano', 'Garagem', 'Deserto'], 2, 2),
+    // Nível 3
+    A('Bússola está para direção, assim como relógio está para ___', 'Hora', ['Peso', 'Distância', 'Temperatura'], 3, 4),
+    A('Pulmões estão para respirar, assim como coração está para ___', 'Bombear sangue', ['Digerir', 'Pensar', 'Ver'], 3, 4),
+    A('Cem está para dez, assim como mil está para ___', 'Cem', ['Dez', 'Dois mil', 'Um milhão'], 3, 4),
+    A('Escritor está para romance, assim como compositor está para ___', 'Música', ['Pincel', 'Cinzel', 'Tela'], 3, 4),
+    A('Eletricidade está para fio, assim como água está para ___', 'Cano', ['Telhado', 'Parede', 'Janela'], 3, 4),
+    A('Norte está para sul, assim como este está para ___', 'Oeste', ['Norte', 'Sul', 'Centro'], 3, 4),
+    A('Metade está para dois, assim como terço está para ___', 'Três', ['Quatro', 'Seis', 'Dez'], 3, 5),
+    A('Ave está para ovíparo, assim como cão está para ___', 'Vivíparo', ['Réptil', 'Inseto', 'Peixe'], 3, 5),
+    A('Planeta está para Sol, assim como Lua está para ___', 'Terra', ['Estrela', 'Cometa', 'Asteroide'], 3, 4)
+  );
+})();
+
+// Mais perguntas de Português e de Ciências (cada ronda mostra 6, dando prioridade às que ainda não saíram).
+(function(){
+  const Q = (p, certa, erradas, nivel, anoMin) => ({ p, o: [certa, ...erradas], c: 0, nivel, anoMin });
+  quizzes.portugues.push(
+    // Nível 1
+    Q('Qual destas palavras começa com a letra B?', 'Bola', ['Casa', 'Gato', 'Mesa'], 1, 1),
+    Q('Qual é o plural de "gato"?', 'Gatos', ['Gatas', 'Gatoes', 'Gatus'], 1, 1),
+    Q('Qual destas palavras rima com "pão"?', 'Mão', ['Pá', 'Pé', 'Pó'], 1, 1),
+    Q('Quantas sílabas tem a palavra "sol"?', '1', ['2', '3', '4'], 1, 1),
+    Q('Qual destas palavras é um nome de animal?', 'Cavalo', ['Cadeira', 'Correr', 'Azul'], 1, 1),
+    Q('Qual destas frases está bem escrita?', 'O menino come a maçã.', ['Menino o come maçã a.', 'Come o maçã menino a.', 'A come menino o maçã.'], 1, 1),
+    Q('Qual é a última letra da palavra "casa"?', 'a', ['c', 's', 'o'], 1, 1),
+    Q('Qual destas palavras é o nome de uma cor?', 'Verde', ['Cama', 'Janela', 'Livro'], 1, 1),
+    Q('Qual destas palavras está escrita corretamente?', 'Escola', ['Escóla', 'Iscola', 'Eskola'], 1, 1),
+    Q('Qual é o contrário de "abrir"?', 'Fechar', ['Pegar', 'Subir', 'Ouvir'], 1, 2),
+    Q('Qual destas palavras indica uma ação?', 'Saltar', ['Mesa', 'Verde', 'Grande'], 1, 1),
+    Q('Qual destas palavras tem 2 sílabas?', 'Bola', ['Elefante', 'Bicicleta', 'Sol'], 1, 1),
+    Q('Qual é o masculino de "menina"?', 'Menino', ['Menina', 'Menine', 'Meninu'], 1, 2),
+    Q('Qual é a primeira letra do alfabeto?', 'A', ['B', 'Z', 'M'], 1, 1),
+    // Nível 2
+    Q('Qual é o plural de "flor"?', 'Flores', ['Flors', 'Floras', 'Florês'], 2, 3),
+    Q('Qual é o plural de "pão"?', 'Pães', ['Pãos', 'Pões', 'Pãe'], 2, 3),
+    Q('Qual é o antónimo de "alto"?', 'Baixo', ['Magro', 'Pesado', 'Gordo'], 2, 3),
+    Q('Qual é o sinónimo de "rápido"?', 'Veloz', ['Lento', 'Parado', 'Fraco'], 2, 3),
+    Q('Que sinal de pontuação usamos no fim de uma pergunta?', 'Ponto de interrogação', ['Ponto final', 'Vírgula', 'Dois pontos'], 2, 3),
+    Q('Qual destas frases é uma pergunta?', 'Onde está o Rui?', ['O Rui está em casa.', 'O Rui, anda cá!', 'Que dia bonito!'], 2, 3),
+    Q('Qual destas palavras é um nome próprio?', 'Lisboa', ['cidade', 'rio', 'montanha'], 2, 3),
+    Q('Qual é o feminino de "ator"?', 'Atriz', ['Atora', 'Atriza', 'Atorisa'], 2, 3),
+    Q('Ontem eu ___ uma maçã. (comer)', 'comi', ['como', 'comerei', 'comendo'], 2, 3),
+    Q('Amanhã eu ___ no jardim. (brincar)', 'brincarei', ['brinquei', 'brincando', 'brincas'], 2, 3),
+    Q('Quantas sílabas tem a palavra "borboleta"?', '4', ['3', '5', '2'], 2, 3),
+    Q('Na frase "O gato preto dorme", qual é a palavra que indica a cor?', 'preto', ['gato', 'dorme', 'O'], 2, 3),
+    Q('Qual destas palavras está no diminutivo?', 'Casinha', ['Casarão', 'Casa', 'Casas'], 2, 3),
+    // Nível 3
+    Q('Qual destas palavras é um advérbio?', 'Rapidamente', ['Rápido', 'Rapidez', 'Rapidinho'], 3, 5),
+    Q('Na frase "A Maria comeu a sopa", qual é o verbo?', 'comeu', ['Maria', 'sopa', 'A'], 3, 5),
+    Q('Qual é o sujeito da frase "Os alunos leram o livro"?', 'Os alunos', ['o livro', 'leram', 'Os'], 3, 5),
+    Q('Qual destas palavras é um pronome pessoal?', 'Eles', ['Mesa', 'Verde', 'Correr'], 3, 5),
+    Q('Qual é o coletivo de "peixes"?', 'Cardume', ['Alcateia', 'Manada', 'Enxame'], 3, 5),
+    Q('Qual é o coletivo de "abelhas"?', 'Enxame', ['Cardume', 'Alcateia', 'Rebanho'], 3, 5),
+    Q('Qual destas palavras é um nome coletivo?', 'Rebanho', ['Ovelha', 'Pastor', 'Lã'], 3, 5),
+    Q('Em que tempo está o verbo "cantámos"?', 'Passado', ['Presente', 'Futuro', 'Condicional'], 3, 5),
+    Q('Qual destas palavras tem um dígrafo (duas letras com um só som)?', 'Chave', ['Casa', 'Bola', 'Mesa'], 3, 5),
+    Q('Quantas sílabas tem a palavra "televisão"?', '4', ['3', '5', '2'], 3, 5),
+    Q('Qual destas palavras tem a grafia correta?', 'Exceção', ['Esceção', 'Eceção', 'Excessão'], 3, 5),
+    Q('Qual é o antónimo de "generoso"?', 'Egoísta', ['Simpático', 'Alegre', 'Corajoso'], 3, 5),
+    Q('Qual é o plural de "cidadão"?', 'Cidadãos', ['Cidadões', 'Cidadães', 'Cidadãs'], 3, 5),
+    Q('Qual destas palavras é um sinónimo de "começar"?', 'Iniciar', ['Terminar', 'Parar', 'Fechar'], 3, 5)
+  );
+  quizzes.ciencias.push(
+    // Nível 1
+    Q('Quantos sentidos tem o ser humano?', '5', ['3', '7', '10'], 1, 1),
+    Q('Que sentido usamos para ver?', 'Visão', ['Audição', 'Olfato', 'Tato'], 1, 1),
+    Q('Que parte do corpo usamos para cheirar?', 'Nariz', ['Orelha', 'Língua', 'Pé'], 1, 1),
+    Q('O que precisam as plantas para crescer?', 'Água e luz', ['Doces', 'Plástico', 'Barulho'], 1, 1),
+    Q('Qual destes animais voa?', 'Águia', ['Gato', 'Peixe', 'Vaca'], 1, 1),
+    Q('Qual destes é um animal doméstico?', 'Cão', ['Leão', 'Tigre', 'Lobo'], 1, 1),
+    Q('De que cor são as folhas da maioria das plantas?', 'Verde', ['Azul', 'Preta', 'Rosa'], 1, 1),
+    Q('Qual é a estação mais fria do ano?', 'Inverno', ['Verão', 'Primavera', 'Outono'], 1, 1),
+    Q('O que acontece à água quando congela?', 'Fica sólida (gelo)', ['Fica gasosa', 'Desaparece', 'Fica azul'], 1, 2),
+    Q('Que astro nos dá luz e calor durante o dia?', 'Sol', ['Lua', 'Cometa', 'Nuvem'], 1, 1),
+    Q('Quantas patas tem uma aranha?', '8', ['6', '4', '10'], 1, 2),
+    Q('Qual destes é um fruto?', 'Maçã', ['Cenoura', 'Batata', 'Alface'], 1, 2),
+    Q('Onde vivem os peixes?', 'Na água', ['No deserto', 'Nas nuvens', 'Na neve'], 1, 1),
+    Q('Qual destes materiais vem das árvores?', 'Madeira', ['Vidro', 'Plástico', 'Ferro'], 1, 2),
+    // Nível 2
+    Q('Como se chama a mudança da água líquida para vapor?', 'Evaporação', ['Congelação', 'Fusão', 'Condensação'], 2, 4),
+    Q('Qual destes animais é um réptil?', 'Lagarto', ['Sapo', 'Golfinho', 'Águia'], 2, 4),
+    Q('Qual destes animais é uma ave?', 'Pinguim', ['Morcego', 'Baleia', 'Rã'], 2, 4),
+    Q('Qual é o órgão que usamos para pensar?', 'Cérebro', ['Estômago', 'Coração', 'Pulmão'], 2, 4),
+    Q('Qual é o maior planeta do Sistema Solar?', 'Júpiter', ['Terra', 'Marte', 'Mercúrio'], 2, 4),
+    Q('Que planeta é conhecido como o planeta vermelho?', 'Marte', ['Vénus', 'Saturno', 'Neptuno'], 2, 4),
+    Q('Qual é a parte da planta que a fixa ao solo?', 'Raiz', ['Folha', 'Flor', 'Fruto'], 2, 4),
+    Q('O que é um herbívoro?', 'Animal que come plantas', ['Animal que come carne', 'Animal que come tudo', 'Animal que não come'], 2, 4),
+    Q('Qual destes materiais conduz bem a eletricidade?', 'Cobre', ['Madeira', 'Borracha', 'Plástico'], 2, 4),
+    Q('Qual destes está no estado líquido?', 'Leite', ['Pedra', 'Ar', 'Madeira'], 2, 4),
+    Q('Que órgãos nos permitem respirar?', 'Pulmões', ['Rins', 'Fígado', 'Estômago'], 2, 4),
+    Q('Em que estação do ano caem as folhas de muitas árvores?', 'Outono', ['Primavera', 'Verão', 'Inverno'], 2, 4),
+    Q('Quantas patas tem um inseto?', '6', ['4', '8', '10'], 2, 4),
+    Q('Qual destas fontes de energia é renovável?', 'Energia solar', ['Carvão', 'Petróleo', 'Gás natural'], 2, 4),
+    // Nível 3
+    Q('Que gás as plantas absorvem na fotossíntese?', 'Dióxido de carbono', ['Oxigénio', 'Azoto', 'Hélio'], 3, 5),
+    Q('Como se chama a camada de gases que envolve a Terra?', 'Atmosfera', ['Litosfera', 'Hidrosfera', 'Biosfera'], 3, 5),
+    Q('Em que unidade se mede, em Portugal, a temperatura do ar?', 'Graus Celsius', ['Metros', 'Quilogramas', 'Litros'], 3, 5),
+    Q('Qual destes é um mamífero que voa?', 'Morcego', ['Águia', 'Borboleta', 'Abelha'], 3, 5),
+    Q('Como se chama a passagem do vapor de água ao estado líquido?', 'Condensação', ['Evaporação', 'Solidificação', 'Fusão'], 3, 5),
+    Q('Qual é o osso que protege o cérebro?', 'Crânio', ['Fémur', 'Costela', 'Omoplata'], 3, 5),
+    Q('Qual é o maior osso do corpo humano?', 'Fémur', ['Úmero', 'Tíbia', 'Crânio'], 3, 5),
+    Q('Que tipo de energia tem uma bola a rolar?', 'Cinética', ['Solar', 'Térmica', 'Sonora'], 3, 5),
+    Q('Como se chama o satélite natural da Terra?', 'Lua', ['Sol', 'Marte', 'Vénus'], 3, 5),
+    Q('Quanto tempo demora a Terra a dar uma volta sobre si própria?', 'Cerca de 24 horas', ['Cerca de 12 horas', '7 dias', '365 dias'], 3, 5),
+    Q('Qual é o metal que é líquido à temperatura ambiente?', 'Mercúrio', ['Ferro', 'Ouro', 'Cobre'], 3, 6),
+    Q('Qual destes seres vivos faz o seu próprio alimento?', 'Planta', ['Cão', 'Peixe', 'Cogumelo'], 3, 5),
+    Q('Quantas câmaras tem o coração humano?', '4', ['2', '3', '6'], 3, 5),
+    Q('Qual é a estrela mais próxima da Terra?', 'Sol', ['Sirius', 'Alfa Centauro', 'Polar'], 3, 5)
+  );
+})();
+
+// Mais perguntas de Geografia (cada ronda mostra 6, dando prioridade às que ainda não saíram).
+(function(){
+  const Q = (p, certa, erradas, nivel, anoMin) => ({ p, o: [certa, ...erradas], c: 0, nivel, anoMin });
+  quizzes.geografia.push(
+    // Nível 1
+    Q('Qual é a capital de Espanha?', 'Madrid', ['Barcelona', 'Lisboa', 'Paris'], 1, 2),
+    Q('Que oceano banha a costa de Portugal?', 'Atlântico', ['Pacífico', 'Índico', 'Ártico'], 1, 2),
+    Q('Em que continente fica Portugal?', 'Europa', ['África', 'Ásia', 'América'], 1, 2),
+    Q('Quais são as cores da bandeira de Portugal?', 'Verde e vermelho', ['Azul e branco', 'Preto e amarelo', 'Laranja e verde'], 1, 2),
+    Q('Qual destes é um continente?', 'África', ['Portugal', 'Atlântico', 'Tejo'], 1, 2),
+    Q('O que é uma ilha?', 'Terra rodeada de água por todos os lados', ['Água rodeada de terra', 'Uma montanha muito alta', 'Um rio grande'], 1, 2),
+    Q('Em que ilha portuguesa fica o Funchal?', 'Madeira', ['São Miguel', 'Porto Santo', 'Terceira'], 1, 3),
+    Q('Qual é a capital de França?', 'Paris', ['Roma', 'Madrid', 'Berlim'], 1, 2),
+    Q('Qual destes é um rio?', 'Tejo', ['Pico', 'Algarve', 'Sintra'], 1, 2),
+    Q('Em que ponto cardeal nasce o Sol?', 'Este', ['Oeste', 'Norte', 'Sul'], 1, 2),
+    Q('Que cidade é conhecida pela Torre de Belém?', 'Lisboa', ['Porto', 'Coimbra', 'Faro'], 1, 3),
+    Q('Que cidade tem a ponte Dom Luís I?', 'Porto', ['Faro', 'Évora', 'Leiria'], 1, 3),
+    Q('Em que lados de Portugal continental fica o mar?', 'Oeste e Sul', ['Norte e Este', 'Só a Este', 'Só a Norte'], 1, 2),
+    Q('Que língua se fala em Portugal?', 'Português', ['Espanhol', 'Francês', 'Inglês'], 1, 2),
+    // Nível 2
+    Q('Qual é o rio mais comprido da Península Ibérica?', 'Tejo', ['Douro', 'Guadiana', 'Ebro'], 2, 4),
+    Q('Que rio banha a cidade do Porto?', 'Douro', ['Tejo', 'Mondego', 'Guadiana'], 2, 4),
+    Q('Faro fica em que região de Portugal?', 'Algarve', ['Alentejo', 'Centro', 'Norte'], 2, 4),
+    Q('Évora fica em que região de Portugal?', 'Alentejo', ['Algarve', 'Norte', 'Centro'], 2, 4),
+    Q('Qual é a capital de Itália?', 'Roma', ['Milão', 'Veneza', 'Nápoles'], 2, 4),
+    Q('Qual é a capital da Alemanha?', 'Berlim', ['Munique', 'Hamburgo', 'Viena'], 2, 4),
+    Q('Qual é o maior oceano do mundo?', 'Pacífico', ['Atlântico', 'Índico', 'Ártico'], 2, 4),
+    Q('Em que continente fica o Egito?', 'África', ['Ásia', 'Europa', 'América'], 2, 4),
+    Q('Em que continente fica o Brasil?', 'América', ['África', 'Ásia', 'Oceânia'], 2, 4),
+    Q('Que país da Europa tem a forma de uma bota?', 'Itália', ['Grécia', 'Portugal', 'Suíça'], 2, 4),
+    Q('Qual é a capital do Brasil?', 'Brasília', ['Rio de Janeiro', 'São Paulo', 'Salvador'], 2, 4),
+    Q('Em que ilha açoriana fica Ponta Delgada?', 'São Miguel', ['Pico', 'Faial', 'Terceira'], 2, 4),
+    Q('Que rio separa Portugal de Espanha no sul, junto ao Algarve?', 'Guadiana', ['Tejo', 'Sado', 'Mondego'], 2, 4),
+    Q('Em que cidade fica a Universidade mais antiga de Portugal, junto ao rio Mondego?', 'Coimbra', ['Braga', 'Viseu', 'Beja'], 2, 4),
+    // Nível 3
+    Q('Qual é o mar entre a Europa e a África?', 'Mediterrâneo', ['Báltico', 'Negro', 'do Norte'], 3, 5),
+    Q('Qual é o maior país do mundo em área?', 'Rússia', ['Canadá', 'China', 'Brasil'], 3, 5),
+    Q('Qual é o maior deserto quente do mundo?', 'Sara', ['Gobi', 'Kalahari', 'Atacama'], 3, 5),
+    Q('Qual é a capital do Japão?', 'Tóquio', ['Pequim', 'Seul', 'Osaka'], 3, 5),
+    Q('Que linha imaginária divide a Terra em hemisfério norte e hemisfério sul?', 'Equador', ['Meridiano de Greenwich', 'Trópico de Câncer', 'Círculo Polar'], 3, 5),
+    Q('Em que continente fica a Austrália?', 'Oceânia', ['Ásia', 'África', 'América'], 3, 5),
+    Q('Qual é a capital do Canadá?', 'Ottawa', ['Toronto', 'Vancouver', 'Montreal'], 3, 5),
+    Q('Qual é a cordilheira mais alta do mundo?', 'Himalaias', ['Alpes', 'Andes', 'Pirenéus'], 3, 5),
+    Q('Em que país fica a cidade de Barcelona?', 'Espanha', ['Itália', 'Portugal', 'França'], 3, 5),
+    Q('Qual é o menor país do mundo?', 'Vaticano', ['Mónaco', 'Malta', 'Luxemburgo'], 3, 5),
+    Q('Que oceano fica entre a América e a Europa?', 'Atlântico', ['Pacífico', 'Índico', 'Ártico'], 3, 5),
+    Q('Que rio atravessa Paris?', 'Sena', ['Reno', 'Tamisa', 'Danúbio'], 3, 5),
+    Q('Qual é a capital de Cabo Verde?', 'Praia', ['Mindelo', 'Luanda', 'Maputo'], 3, 5),
+    Q('Qual é a capital de Angola?', 'Luanda', ['Maputo', 'Praia', 'Bissau'], 3, 5),
+    Q('Qual é a montanha mais alta de Portugal, em todo o território?', 'Montanha do Pico (Açores)', ['Torre (Serra da Estrela)', 'Serra do Marão', 'Pico Ruivo (Madeira)'], 3, 6)
+  );
+})();
+
+// Mais perguntas de Inglês e de Espanhol (cada ronda mostra 6, dando prioridade às que ainda não saíram).
+(function(){
+  const Q = (p, certa, erradas, nivel, anoMin) => ({ p, o: [certa, ...erradas], c: 0, nivel, anoMin });
+  quizzes.ingles.push(
+    // Nível 1
+    Q('Como se diz "gato" em inglês?', 'Cat', ['Dog', 'Bird', 'Fish'], 1, 2),
+    Q('Como se diz "azul" em inglês?', 'Blue', ['Red', 'Green', 'Yellow'], 1, 2),
+    Q('Como se diz "olá" em inglês?', 'Hello', ['Goodbye', 'Please', 'Sorry'], 1, 2),
+    Q('Como se diz "adeus" em inglês?', 'Goodbye', ['Hello', 'Please', 'Sorry'], 1, 2),
+    Q('Como se diz "casa" em inglês?', 'House', ['School', 'Car', 'Tree'], 1, 2),
+    Q('Como se diz "maçã" em inglês?', 'Apple', ['Banana', 'Orange', 'Pear'], 1, 2),
+    Q('Como se diz "água" em inglês?', 'Water', ['Milk', 'Juice', 'Tea'], 1, 2),
+    Q('Como se diz "livro" em inglês?', 'Book', ['Pen', 'Table', 'Chair'], 1, 2),
+    Q('Como se diz "mãe" em inglês?', 'Mother', ['Father', 'Sister', 'Brother'], 1, 2),
+    Q('Como se diz "cinco" em inglês?', 'Five', ['Four', 'Six', 'Nine'], 1, 2),
+    Q('Como se diz "escola" em inglês?', 'School', ['Hospital', 'Shop', 'Park'], 1, 2),
+    Q('Como se diz "sol" em inglês?', 'Sun', ['Moon', 'Star', 'Cloud'], 1, 2),
+    Q('Como se diz "por favor" em inglês?', 'Please', ['Sorry', 'Hello', 'Goodbye'], 1, 2),
+    Q('Como se diz "bom dia" em inglês?', 'Good morning', ['Good night', 'Good afternoon', 'Good evening'], 1, 2),
+    Q('Como se diz "amarelo" em inglês?', 'Yellow', ['Blue', 'Red', 'Green'], 1, 2),
+    // Nível 2
+    Q('Qual é o plural de "child" em inglês?', 'Children', ['Childs', 'Childes', 'Childen'], 2, 3),
+    Q('Qual é o plural de "box" em inglês?', 'Boxes', ['Boxs', 'Boxies', 'Boxen'], 2, 3),
+    Q('Qual é o plural de "man" em inglês?', 'Men', ['Mans', 'Manes', 'Mens'], 2, 3),
+    Q('Como se diz "Eu tenho um gato" em inglês?', 'I have a cat', ['I has a cat', 'I am a cat', 'I have cat a'], 2, 3),
+    Q('Como se diz "Ela é minha irmã" em inglês?', 'She is my sister', ['She are my sister', 'Her is my sister', 'She is me sister'], 2, 3),
+    Q('Qual é o contrário de "big"?', 'Small', ['Fast', 'Hot', 'Old'], 2, 3),
+    Q('Qual é o contrário de "hot"?', 'Cold', ['Big', 'Soft', 'Fast'], 2, 3),
+    Q('Como se diz "segunda-feira" em inglês?', 'Monday', ['Sunday', 'Friday', 'Tuesday'], 2, 3),
+    Q('Completa: "I ___ a student."', 'am', ['is', 'are', 'be'], 2, 3),
+    Q('Completa: "He ___ football every day."', 'plays', ['play', 'playing', 'played'], 2, 3),
+    Q('Como se diz "Quantos anos tens?" em inglês?', 'How old are you?', ['How many years are you?', 'What age you have?', 'How old you are?'], 2, 3),
+    Q('Como se diz "Estou bem, obrigado" em inglês?', 'I am fine, thank you', ['I fine, thank you', 'I have fine, thank you', 'I am fine, sorry'], 2, 3),
+    Q('Como se diz "dez" em inglês?', 'Ten', ['Nine', 'Eleven', 'Twenty'], 2, 3),
+    Q('Qual é o plural de "tooth" em inglês?', 'Teeth', ['Tooths', 'Teeths', 'Toothes'], 2, 3),
+    // Nível 3
+    Q('Qual é o passado simples de "eat"?', 'Ate', ['Eated', 'Eaten', 'Eating'], 3, 5),
+    Q('Qual é o passado simples de "see"?', 'Saw', ['Seed', 'Seen', 'Sawed'], 3, 5),
+    Q('Qual é o passado simples de "have"?', 'Had', ['Haved', 'Haves', 'Has'], 3, 5),
+    Q('Como se diz "Ela está a ler um livro" em inglês?', 'She is reading a book', ['She is read a book', 'She are reading a book', 'She reading a book'], 3, 5),
+    Q('Como se diz "Eu fui à escola ontem" em inglês?', 'I went to school yesterday', ['I go to school yesterday', 'I goed to school yesterday', 'I am went to school yesterday'], 3, 5),
+    Q('Completa: "There ___ three apples on the table."', 'are', ['is', 'am', 'be'], 3, 5),
+    Q('Que palavra significa "sempre" em inglês?', 'Always', ['Never', 'Sometimes', 'Today'], 3, 5),
+    Q('Que palavra significa "nunca" em inglês?', 'Never', ['Always', 'Often', 'Today'], 3, 5),
+    Q('Como se diz "Onde fica a escola?" em inglês?', 'Where is the school?', ['Where the school is?', 'Where is school the?', 'What is the school where?'], 3, 5),
+    Q('Qual é o contrário de "early"?', 'Late', ['Fast', 'Slow', 'Near'], 3, 5),
+    Q('Qual é o comparativo de "tall"?', 'Taller', ['More tall', 'Tallest', 'Tallier'], 3, 5),
+    Q('Qual é o comparativo de "good"?', 'Better', ['Gooder', 'More good', 'Best'], 3, 5),
+    Q('Completa: "My brother ___ a doctor."', 'is', ['are', 'am', 'be'], 3, 5),
+    Q('Como se diz "Podes ajudar-me?" em inglês?', 'Can you help me?', ['Do you can help me?', 'Can you helps me?', 'You help can me?'], 3, 5)
+  );
+  quizzes.espanhol.push(
+    // Nível 1
+    Q('Como se diz "olá" em espanhol?', 'Hola', ['Adiós', 'Gracias', 'Perdón'], 1, 2),
+    Q('Como se diz "adeus" em espanhol?', 'Adiós', ['Hola', 'Gracias', 'Por favor'], 1, 2),
+    Q('Como se diz "escola" em espanhol?', 'Escuela', ['Hospital', 'Tienda', 'Parque'], 1, 2),
+    Q('Como se diz "maçã" em espanhol?', 'Manzana', ['Plátano', 'Naranja', 'Fresa'], 1, 2),
+    Q('Como se diz "janela" em espanhol?', 'Ventana', ['Puerta', 'Mesa', 'Silla'], 1, 2),
+    Q('Como se diz "leite" em espanhol?', 'Leche', ['Agua', 'Zumo', 'Té'], 1, 2),
+    Q('Como se diz "pão" em espanhol?', 'Pan', ['Queso', 'Huevo', 'Sopa'], 1, 2),
+    Q('Como se diz "cadeira" em espanhol?', 'Silla', ['Mesa', 'Cama', 'Puerta'], 1, 2),
+    Q('Como se diz "amarelo" em espanhol?', 'Amarillo', ['Azul', 'Verde', 'Rojo'], 1, 2),
+    Q('Como se diz "bom dia" em espanhol?', 'Buenos días', ['Buenas noches', 'Buenas tardes', 'Hasta luego'], 1, 2),
+    Q('Como se diz "menino" em espanhol?', 'Niño', ['Niña', 'Hombre', 'Mujer'], 1, 2),
+    Q('Como se diz "cidade" em espanhol?', 'Ciudad', ['Campo', 'Playa', 'Montaña'], 1, 2),
+    Q('Como se diz "queijo" em espanhol?', 'Queso', ['Pan', 'Leche', 'Huevo'], 1, 2),
+    // Nível 2
+    Q('Qual é o plural de "canción" (canção) em espanhol?', 'Canciones', ['Cancións', 'Cancionas', 'Canciónes'], 2, 3),
+    Q('Qual é o plural de "lápiz" em espanhol?', 'Lápices', ['Lápizes', 'Lápiz', 'Lápizs'], 2, 3),
+    Q('Como se diz "Eu tenho um gato" em espanhol?', 'Tengo un gato', ['Yo tiene un gato', 'Tener un gato yo', 'Soy un gato'], 2, 3),
+    Q('Como se diz "Ela é minha irmã" em espanhol?', 'Ella es mi hermana', ['Ella son mi hermana', 'Ella es mi hermano', 'Ella es me hermana'], 2, 3),
+    Q('Qual é o contrário de "grande" em espanhol?', 'Pequeño', ['Rápido', 'Frío', 'Viejo'], 2, 3),
+    Q('Qual é o contrário de "caliente" (quente)?', 'Frío', ['Grande', 'Lento', 'Blando'], 2, 3),
+    Q('Como se diz "segunda-feira" em espanhol?', 'Lunes', ['Martes', 'Domingo', 'Viernes'], 2, 3),
+    Q('Completa: "Yo ___ estudiante." (ser)', 'soy', ['es', 'eres', 'somos'], 2, 3),
+    Q('Completa: "Ella ___ al fútbol todos los días." (jugar)', 'juega', ['juego', 'jugamos', 'jugar'], 2, 3),
+    Q('Como se diz "Quantos anos tens?" em espanhol?', '¿Cuántos años tienes?', ['¿Cuántos años eres?', '¿Qué edad tienes años?', '¿Cómo años tienes?'], 2, 3),
+    Q('Como se diz "Estou bem, obrigado" em espanhol?', 'Estoy bien, gracias', ['Soy bien, gracias', 'Tengo bien, gracias', 'Estoy buen, gracias'], 2, 3),
+    Q('Como se diz "dez" em espanhol?', 'Diez', ['Dos', 'Doce', 'Veinte'], 2, 3),
+    Q('Como se diz "boa noite" em espanhol?', 'Buenas noches', ['Buenos días', 'Buenas tardes', 'Hasta mañana'], 2, 3),
+    Q('Qual é o plural de "pez" (peixe) em espanhol?', 'Peces', ['Pezes', 'Pezs', 'Pezas'], 2, 3),
+    // Nível 3
+    Q('Qual é o passado (pretérito indefinido) de "comer", na 1.ª pessoa?', 'Comí', ['Comía', 'Como', 'Comeré'], 3, 5),
+    Q('Qual é o passado (pretérito indefinido) de "ver", na 1.ª pessoa?', 'Vi', ['Veo', 'Veía', 'Veré'], 3, 5),
+    Q('Completa: "Yo ___ dos hermanos." (tener)', 'tengo', ['tiene', 'tienes', 'tenemos'], 3, 5),
+    Q('Como se diz "Onde fica a escola?" em espanhol?', '¿Dónde está la escuela?', ['¿Dónde es la escuela?', '¿Cuándo está la escuela?', '¿Qué está la escuela?'], 3, 5),
+    Q('Como se diz "Ontem fui à escola" em espanhol?', 'Ayer fui a la escuela', ['Ayer voy a la escuela', 'Ayer iré a la escuela', 'Ayer ir a la escuela'], 3, 5),
+    Q('Que significa "siempre" em português?', 'Sempre', ['Nunca', 'Às vezes', 'Hoje'], 3, 5),
+    Q('Que significa "ahora" em português?', 'Agora', ['Depois', 'Ontem', 'Sempre'], 3, 5),
+    Q('Qual é o comparativo de "alto" em espanhol?', 'Más alto', ['Muy alto', 'Altísimo', 'Alto más'], 3, 5),
+    Q('Completa: "Mi hermano ___ médico." (ser)', 'es', ['soy', 'eres', 'son'], 3, 5),
+    Q('Qual é o contrário de "temprano" (cedo)?', 'Tarde', ['Lento', 'Frío', 'Lejos'], 3, 5),
+    Q('Como se diz "Podes ajudar-me?" em espanhol?', '¿Puedes ayudarme?', ['¿Puedes ayudo?', '¿Puede yo ayudar?', '¿Poder ayudarme?'], 3, 5),
+    Q('Como se diz "ontem" em espanhol?', 'Ayer', ['Mañana', 'Hoy', 'Ahora'], 3, 5),
+    Q('Como se diz "amanhã" em espanhol?', 'Mañana', ['Ayer', 'Hoy', 'Tarde'], 3, 5),
+    Q('Como se diz "Eu gosto de música" em espanhol?', 'Me gusta la música', ['Yo gusto música', 'Me gustan la música', 'Gusto me la música'], 3, 5),
+    Q('Completa: "Nosotros ___ en Portugal." (vivir)', 'vivimos', ['vivo', 'vives', 'viven'], 3, 5)
+  );
+})();
+
 
 /* ======================= MÚLTIPLAS CRIANÇAS NO MESMO LOGIN =======================
    Antes de existir isto, TODAS as chaves de localStorage abaixo (rotina, estrelas,
@@ -8114,7 +8431,7 @@ function ordenarPorNovidade(grupo, itens, idDe){
 function idPerguntaQuiz(chave, q){
   if(q.id) return q.id;
   if(chave === 'letras' && Array.isArray(q.o) && q.c != null) return 'letras:' + q.o[q.c];
-  return 'q:' + idVisto(q.p);
+  return 'q:' + idVisto(q.p + '|' + (Array.isArray(q.o) && q.c != null ? q.o[q.c] : ''));
 }
 const RONDA_QUIZ_GERADO = 6; // perguntas por ronda nos jogos com geração automática
 
@@ -8170,7 +8487,52 @@ function gerarLetras(nivel){
     return { p: 'Ordena: ' + baralhar(pal).split('').join('-') + ' (' + pista + ')', o, c: o.indexOf(pal), nivel, anoMin: nivel, id: 'letras:' + pal };
   }).filter(Boolean);
 }
-const GERADORES_QUIZ = { numeros: (nivel, ano) => gerarNumeros(nivel, ano, 14), letras: (nivel) => gerarLetras(nivel) };
+// Matemática: contas geradas ao ano escolar. Nível 1: somas e subtrações até 20 (e tabuadas pequenas);
+// nível 2 (3.º-4.º ano): contas com 2 algarismos e tabuadas até 10; nível 3 (5.º ano+): divisões maiores, quadrados, frações e percentagens de um número.
+function gerarMatematica(nivel, ano, n){
+  const a0 = ano !== null ? ano : ({1: 2, 2: 4, 3: 5})[nivel];
+  const out = [], vistos = new Set();
+  const opcoes = (resp) => {
+    const cand = new Set();
+    [1, -1, 2, -2, 10, -10, 5, -5, Math.max(2, Math.round(resp * 0.1)), -Math.max(2, Math.round(resp * 0.1))].forEach(d => { const v = resp + d; if(v >= 0 && v !== resp) cand.add(v); });
+    return embaralhar([...cand]).slice(0, 3).concat(resp);
+  };
+  for(let tent = 0; tent < 200 && out.length < n; tent++){
+    let p, resp, anoMin = 1;
+    if(nivel === 1){
+      const t = inteiroAte(0, a0 >= 2 ? 4 : 3);
+      if(t <= 1){ const a = inteiroAte(1, 12), b = inteiroAte(1, 20 - a); p = `Quanto é ${a} + ${b}?`; resp = a + b; }
+      else if(t === 2){ const a = inteiroAte(5, 20), b = inteiroAte(1, a - 1); p = `Quanto é ${a} - ${b}?`; resp = a - b; }
+      else if(t === 3){ const f = [2, 5, 10][inteiroAte(0, a0 >= 2 ? 2 : 0)], b = inteiroAte(2, 5); p = `Quanto é ${b} x ${f}?`; resp = b * f; }
+      else { const f = [2, 5, 10][inteiroAte(0, 2)], b = inteiroAte(2, 5); p = `Quanto é ${b * f} ÷ ${f}?`; resp = b; anoMin = 2; }
+    }else if(nivel === 2){
+      if(a0 < 3) return out;
+      const t = inteiroAte(0, 4); anoMin = 3;
+      if(t === 0){ const a = inteiroAte(11, 60), b = inteiroAte(11, 39); p = `Quanto é ${a} + ${b}?`; resp = a + b; }
+      else if(t === 1){ const a = inteiroAte(40, 100), b = inteiroAte(11, a - 10); p = `Quanto é ${a} - ${b}?`; resp = a - b; }
+      else if(t === 2 || t === 3){ const a = inteiroAte(3, 10), b = inteiroAte(3, 10); p = `Quanto é ${a} x ${b}?`; resp = a * b; }
+      else { const a = inteiroAte(3, 10), b = inteiroAte(3, 12); p = `Quanto é ${a * b} ÷ ${a}?`; resp = b; }
+    }else{
+      if(a0 < 5) return out;
+      const t = inteiroAte(0, a0 >= 6 ? 5 : 3); anoMin = 5;
+      if(t === 0){ const b = inteiroAte(3, 12), k = inteiroAte(6, 25); p = `Quanto é ${b * k} ÷ ${b}?`; resp = k; }
+      else if(t === 1){ const a = inteiroAte(3, 15); p = `Quanto é ${a}²?`; resp = a * a; }
+      else if(t === 2){ const d = [2, 3, 4, 5, 10][inteiroAte(0, 4)], k = inteiroAte(2, 20); p = `Quanto é 1/${d} de ${d * k}?`; resp = k; }
+      else if(t === 3){ const a = inteiroAte(11, 15), b = inteiroAte(3, 9); p = `Quanto é ${a} x ${b}?`; resp = a * b; }
+      else { const pc = [10, 20, 25, 50][inteiroAte(0, 3)], N = 20 * inteiroAte(1, 25); p = `Quanto é ${pc}% de ${N}?`; resp = N * pc / 100; anoMin = 6; }
+    }
+    if(vistos.has(p) || !Number.isInteger(resp)) continue; vistos.add(p);
+    const o = opcoes(resp); if(new Set(o).size !== 4) continue;
+    out.push({ p, o: o.map(String), c: o.indexOf(resp), nivel, anoMin });
+  }
+  return out;
+}
+const GERADORES_QUIZ = {
+  numeros: (nivel, ano) => gerarNumeros(nivel, ano, 14),
+  letras: (nivel) => gerarLetras(nivel),
+  matematica: (nivel, ano) => gerarMatematica(nivel, ano, 24),
+};
+const RONDA_POR_QUIZ = { numeros: 6, letras: 6, matematica: 8, vf: 6, analogias: 6, portugues: 6, ciencias: 6, geografia: 6, ingles: 6, espanhol: 6 };
 
 function montarQuizProgressivo(chave){
   const banco = quizzes[chave] || [];
@@ -8214,12 +8576,12 @@ function montarQuizProgressivo(chave){
     try{
       const nivelEf = doNivel[0].nivel || nivel;
       const jaExiste = new Set(doNivel.map(q => idPerguntaQuiz(chave, q)));
-      const extra = gerador(nivelEf, anoEscolar).filter(q => !jaExiste.has(q.id));
+      const extra = gerador(nivelEf, anoEscolar).filter(q => !jaExiste.has(idPerguntaQuiz(chave, q)));
       const pool = ordenarPorNovidade('quiz:' + chave, doNivel.concat(extra), q => idPerguntaQuiz(chave, q));
-      return pool.slice(0, RONDA_QUIZ_GERADO).map(embaralharOpcoes);
+      return pool.slice(0, RONDA_POR_QUIZ[chave] || RONDA_QUIZ_GERADO).map(embaralharOpcoes);
     }catch(e){ /* se a geração falhar, segue com o banco normal */ }
   }
-  return ordenarPorNovidade('quiz:' + chave, doNivel, q => idPerguntaQuiz(chave, q)).map(embaralharOpcoes);
+  return ordenarPorNovidade('quiz:' + chave, doNivel, q => idPerguntaQuiz(chave, q)).slice(0, RONDA_POR_QUIZ[chave] || 1000).map(embaralharOpcoes);
 }
 
 let estrelas = 3;
