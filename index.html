@@ -4712,7 +4712,7 @@
 </script>
 
 <script>
-window.APP_VERSION = '1.57.70';
+window.APP_VERSION = '1.57.71';
 
 /* ======================= DADOS ======================= */
 
@@ -7406,6 +7406,131 @@ const historiasOuvir = {
     ]
   },
 };
+
+// Mais histórias para o jogo Ouvir e Perceber: de cada vez que a criança joga, ouve a que ainda não ouviu (ou a que ouviu há mais tempo).
+Object.assign(historiasOuvir, {
+  praia: {
+    texto: "A Inês e o pai foram à praia num domingo de verão. Levaram um guarda-sol amarelo, duas toalhas e uma bola azul. A Inês construiu um castelo de areia com quatro torres. Antes de ir embora, comeram um gelado de morango.",
+    perguntas: [
+      {p:"Que dia da semana foram à praia?", o:["Sábado", "Domingo", "Sexta-feira", "Quarta-feira"], c:1, nivel:1},
+      {p:"Que cor era o guarda-sol?", o:["Azul", "Vermelho", "Amarelo", "Verde"], c:2, nivel:1},
+      {p:"Quantas torres tinha o castelo de areia?", o:["Duas", "Três", "Quatro", "Cinco"], c:2, nivel:2}
+    ]
+  },
+  musica: {
+    texto: "O João tem aula de Música às terças-feiras. Hoje, a professora Carla levou uma guitarra e uma flauta. Os alunos cantaram três canções. A canção preferida do João foi a última, sobre uma baleia.",
+    perguntas: [
+      {p:"Em que dia da semana tem o João aula de Música?", o:["Segunda-feira", "Terça-feira", "Quinta-feira", "Sexta-feira"], c:1, nivel:1},
+      {p:"Como se chama a professora?", o:["Carla", "Clara", "Marta", "Rita"], c:0, nivel:1},
+      {p:"Sobre que animal era a canção preferida do João?", o:["Um gato", "Um cão", "Uma baleia", "Um pássaro"], c:2, nivel:2}
+    ]
+  },
+  aniversario: {
+    texto: "A Marta fez oito anos na sexta-feira. A mãe fez um bolo de chocolate com oito velas. Vieram cinco amigos à festa. A Marta recebeu um livro e um puzzle de presente.",
+    perguntas: [
+      {p:"Quantos anos fez a Marta?", o:["Sete", "Oito", "Nove", "Dez"], c:1, nivel:1},
+      {p:"Que sabor tinha o bolo?", o:["Morango", "Baunilha", "Chocolate", "Limão"], c:2, nivel:1},
+      {p:"Quantos amigos vieram à festa?", o:["Três", "Quatro", "Cinco", "Seis"], c:2, nivel:2}
+    ]
+  },
+  jardim: {
+    texto: "O avô Zé tem um jardim com flores e uma horta. Na primavera, plantou tomates e alfaces. Todos os dias, de manhã, rega as plantas com um regador verde. Ontem apareceu um caracol grande numa folha de alface.",
+    perguntas: [
+      {p:"O que é que o avô plantou na horta?", o:["Cenouras e batatas", "Tomates e alfaces", "Maçãs e peras", "Milho e feijões"], c:1, nivel:1},
+      {p:"Quando é que o avô rega as plantas?", o:["De manhã", "À noite", "À tarde", "Ao meio-dia"], c:0, nivel:1},
+      {p:"Que animal apareceu na folha de alface?", o:["Uma lagarta", "Um caracol", "Uma formiga", "Um sapo"], c:1, nivel:2}
+    ]
+  },
+  zoo: {
+    texto: "A turma da professora Rita foi ao jardim zoológico de autocarro. Viram dois elefantes, um leão e muitos macacos. Almoçaram num banco, debaixo de uma árvore. Às quatro da tarde, voltaram para a escola.",
+    perguntas: [
+      {p:"Como foi a turma ao jardim zoológico?", o:["De comboio", "De autocarro", "De carro", "A pé"], c:1, nivel:1},
+      {p:"De que animais viram dois?", o:["Leões", "Macacos", "Elefantes", "Girafas"], c:2, nivel:1},
+      {p:"A que horas voltaram para a escola?", o:["Às duas da tarde", "Às três da tarde", "Às quatro da tarde", "Às cinco da tarde"], c:2, nivel:2}
+    ]
+  },
+  panquecas: {
+    texto: "A Sofia ajudou a mãe a fazer panquecas ao pequeno-almoço. Usaram dois ovos, farinha e leite. A Sofia partiu os ovos sozinha. Comeram as panquecas com mel.",
+    perguntas: [
+      {p:"Que refeição estavam a preparar?", o:["Almoço", "Jantar", "Pequeno-almoço", "Lanche"], c:2, nivel:1},
+      {p:"Quantos ovos usaram?", o:["Um", "Dois", "Três", "Quatro"], c:1, nivel:1},
+      {p:"Com o que comeram as panquecas?", o:["Com doce de morango", "Com mel", "Com chocolate", "Com manteiga"], c:1, nivel:2}
+    ]
+  },
+  biblioteca: {
+    texto: "O Rui foi à biblioteca na quinta-feira à tarde. Requisitou dois livros: um sobre dinossauros e outro sobre o espaço. A bibliotecária disse que ele tinha de os devolver daí a duas semanas.",
+    perguntas: [
+      {p:"Em que dia da semana foi o Rui à biblioteca?", o:["Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira"], c:2, nivel:1},
+      {p:"Quantos livros requisitou?", o:["Um", "Dois", "Três", "Quatro"], c:1, nivel:1},
+      {p:"Daí a quanto tempo tinha de os devolver?", o:["Uma semana", "Duas semanas", "Um mês", "Três dias"], c:1, nivel:2}
+    ]
+  },
+  guardachuva: {
+    texto: "Hoje de manhã estava a chover, por isso a Ana levou o guarda-chuva roxo para a escola. À hora do recreio, o sol apareceu e todos foram brincar para o pátio. A Ana saltou à corda com a Lara.",
+    perguntas: [
+      {p:"De que cor era o guarda-chuva da Ana?", o:["Rosa", "Roxo", "Azul", "Preto"], c:1, nivel:1},
+      {p:"Quando é que o sol apareceu?", o:["À hora do recreio", "À hora do almoço", "À noite", "De manhã cedo"], c:0, nivel:1},
+      {p:"Com quem saltou a Ana à corda?", o:["Com a Rita", "Com a Marta", "Com a Lara", "Com a Sofia"], c:2, nivel:2}
+    ]
+  },
+  comboio: {
+    texto: "No sábado, a família do Pedro foi de comboio até Coimbra. A viagem demorou duas horas. Visitaram a universidade e almoçaram num restaurante. À noite, voltaram para casa e o Pedro adormeceu no comboio.",
+    perguntas: [
+      {p:"Para onde foi a família do Pedro?", o:["Porto", "Coimbra", "Faro", "Braga"], c:1, nivel:1},
+      {p:"Quanto tempo demorou a viagem?", o:["Uma hora", "Duas horas", "Três horas", "Quatro horas"], c:1, nivel:1},
+      {p:"Onde adormeceu o Pedro?", o:["No restaurante", "Em casa", "No comboio", "Na universidade"], c:2, nivel:2}
+    ]
+  },
+  futebol: {
+    texto: "A equipa de futebol da escola ganhou o jogo por três golos a um. O Carlos marcou dois golos e a Joana marcou um. O treinador, o Sr. Paulo, ficou muito contente e ofereceu um sumo a todos.",
+    perguntas: [
+      {p:"Quantos golos marcou o Carlos?", o:["Um", "Dois", "Três", "Nenhum"], c:1, nivel:1},
+      {p:"Quem marcou um golo?", o:["O Paulo", "O Carlos", "A Joana", "A Rita"], c:2, nivel:1},
+      {p:"O que ofereceu o treinador a todos?", o:["Um gelado", "Um sumo", "Um bolo", "Uma bola"], c:1, nivel:2}
+    ]
+  },
+  outono: {
+    texto: "No outono, as folhas das árvores ficam castanhas e amarelas e caem no chão. A Leonor gosta de as apanhar e fazer desenhos com elas. Ontem juntou doze folhas diferentes no parque.",
+    perguntas: [
+      {p:"Em que estação do ano se passa a história?", o:["Primavera", "Verão", "Outono", "Inverno"], c:2, nivel:1},
+      {p:"O que faz a Leonor com as folhas?", o:["Desenhos", "Bolos", "Pulseiras", "Jogos"], c:0, nivel:1},
+      {p:"Quantas folhas juntou a Leonor?", o:["Dez", "Onze", "Doze", "Treze"], c:2, nivel:2}
+    ]
+  },
+  medico: {
+    texto: "O Duarte foi ao médico porque tinha tosse. O médico ouviu o peito dele com um estetoscópio e disse que não era nada de grave. Mandou-o beber muita água e descansar dois dias.",
+    perguntas: [
+      {p:"Porque foi o Duarte ao médico?", o:["Tinha dor de barriga", "Tinha tosse", "Tinha febre", "Partiu um braço"], c:1, nivel:1},
+      {p:"Com que ouviu o médico o peito do Duarte?", o:["Com um termómetro", "Com uma lanterna", "Com um estetoscópio", "Com uma régua"], c:2, nivel:1},
+      {p:"Quantos dias deve o Duarte descansar?", o:["Um", "Dois", "Três", "Cinco"], c:1, nivel:2}
+    ]
+  },
+  mercearia: {
+    texto: "Na mercearia da dona Lurdes há muita fruta. Esta semana há pêssegos, uvas e melão. Os pêssegos custam dois euros o quilo. A Clara comprou um quilo de pêssegos e um melão pequeno.",
+    perguntas: [
+      {p:"Quanto custam os pêssegos o quilo?", o:["Um euro", "Dois euros", "Três euros", "Quatro euros"], c:1, nivel:1},
+      {p:"Como se chama a dona da mercearia?", o:["Dona Rosa", "Dona Lurdes", "Dona Alice", "Dona Maria"], c:1, nivel:1},
+      {p:"Além dos pêssegos, o que comprou a Clara?", o:["Uvas", "Um melão pequeno", "Maçãs", "Peras"], c:1, nivel:2}
+    ]
+  },
+  estrelas: {
+    texto: "O Tiago e o irmão ficaram acordados até tarde para ver as estrelas. O pai mostrou-lhes a Lua cheia e um planeta brilhante. Os meninos contaram sete estrelas cadentes e depois foram dormir.",
+    perguntas: [
+      {p:"Quem mostrou a Lua cheia aos meninos?", o:["O avô", "O pai", "A mãe", "A professora"], c:1, nivel:1},
+      {p:"Quantas estrelas cadentes contaram?", o:["Cinco", "Seis", "Sete", "Oito"], c:2, nivel:1},
+      {p:"O que fizeram os meninos depois de as contar?", o:["Foram dormir", "Jogaram à bola", "Comeram um bolo", "Leram um livro"], c:0, nivel:2}
+    ]
+  },
+  bicicleta: {
+    texto: "A Raquel aprendeu a andar de bicicleta sem rodinhas no verão passado. O pai segurou o selim até ela conseguir equilibrar-se. Na terceira tentativa, ela pedalou sozinha pelo parque e todos aplaudiram.",
+    perguntas: [
+      {p:"Quando aprendeu a Raquel a andar de bicicleta sem rodinhas?", o:["No inverno passado", "No verão passado", "Na primavera passada", "No outono passado"], c:1, nivel:1},
+      {p:"Quem segurou o selim?", o:["A mãe", "O avô", "O pai", "O irmão"], c:2, nivel:1},
+      {p:"Em que tentativa pedalou sozinha?", o:["Na primeira", "Na segunda", "Na terceira", "Na quarta"], c:2, nivel:2}
+    ]
+  }
+});
+
 
 const quizzes = {
   matematica: [
@@ -11541,7 +11666,10 @@ function abrirItemGenerico(it, origem){
     return;
   }
   if(it.tipo === 'ouvir-perguntas'){
-    iniciarOuvirPerguntas(it.dados, it.t, origem);
+    // Escolhe a história que ainda não saiu (ou a que saiu há mais tempo), em vez de repetir sempre a mesma.
+    const chaveHistoria = ordenarPorNovidade('ouvir', Object.keys(historiasOuvir), k => 'h:' + k)[0] || it.dados;
+    registarVisto('ouvir', 'h:' + chaveHistoria);
+    iniciarOuvirPerguntas(chaveHistoria, it.t, origem);
     return;
   }
   let extra = '';
